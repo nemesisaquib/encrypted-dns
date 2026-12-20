@@ -119,6 +119,29 @@ This resets Windows adapters back to router DHCP, removes the Chrome/Brave/Firef
 
 ---
 
+## Install Using an AI Agent (Antigravity, Claude Code, Gemini)
+
+If you use an AI coding agent (**Antigravity**, **Claude Code**, **Gemini CLI**, etc.), you can let the agent inspect, install, and verify everything for you automatically.
+
+### Copy-Paste Prompt for Your AI Agent
+
+```text
+Clone https://github.com/nemesisaquib/encrypted-dns.git, review the PowerShell scripts in the repo, and set up both Always-On Encrypted DNS (Enable-AlwaysOnEncryptedDNS.ps1) and Full Encrypted WARP Tunnel (Enable-FullWarpTunnel.ps1) on my Windows PC so it persists after reboot. Run any steps requiring Administrator privileges cleanly (or prompt me to run them in an Admin PowerShell if UAC is required), then verify warp=on and confirm Chrome/Brave/Firefox DoH policies are active.
+```
+
+### Guidelines for the AI Agent
+
+When executing this setup on behalf of a user:
+1. **Read before running:** Inspect `Enable-AlwaysOnEncryptedDNS.ps1` and `Enable-FullWarpTunnel.ps1` first and summarize the registry (`HKLM:\SOFTWARE\Policies\...`) and Windows service changes (`dnscrypt-proxy`, `CloudflareWARP`) before executing.
+2. **Administrator privileges:** Both scripts require an elevated **Administrator** PowerShell (they write to `HKLM:\` policies, configure network adapter DNS, and install `Automatic` Windows services). If your current shell is non-admin, either request elevation cleanly or give the user the exact 2 commands to paste into **PowerShell (Admin)**.
+3. **Execution order:**
+   - Run `Enable-AlwaysOnEncryptedDNS.ps1` first (browser DoH policies + `dnscrypt-proxy` on `127.0.0.1:53`).
+   - Run `Enable-FullWarpTunnel.ps1` second (installs Cloudflare WARP, connects in `warp+doh` mode, enables boot persistence).
+4. **Post-install verification:** Confirm `https://www.cloudflare.com/cdn-cgi/trace` reports `warp=on`, check `Get-Service dnscrypt-proxy, CloudflareWARP`, and report exact verified status to the user.
+5. **Rollback support:** Remember `Disable-WarpTunnel.ps1` and `Disable-EncryptedDNS.ps1` are included if the user ever wants to pause or revert to router DHCP.
+
+---
+
 ## Files Included
 
 | Script | Purpose |
