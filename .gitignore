@@ -2,3 +2,5 @@
 *.tmp
 Thumbs.db
 desktop.ini
+target/
+**/target/
